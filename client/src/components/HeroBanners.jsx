@@ -24,6 +24,7 @@ function Tile({ banner, eager = false, className = '' }) {
           src={mediaUrl(banner.image)}
           alt={banner.title || 'Promoción'}
           loading={eager ? 'eager' : 'lazy'}
+          referrerPolicy="no-referrer"
           className="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
       ) : (

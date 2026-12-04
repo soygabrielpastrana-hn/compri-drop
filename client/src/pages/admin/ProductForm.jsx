@@ -11,7 +11,7 @@ const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 te
 const BLANK = {
   name: '', category: '', subcategory: '', description: '', images: '', price: '', comparePrice: '',
   hasVariants: false, stock: 0, attributes: [], variants: [],
-  supplier: { name: '', phone: '', cost: '', notes: '' },
+  supplier: { name: '', phone: '', cost: '', shippingCost: '', notes: '' },
   payment: { cod: true, transfer: true },
   shipping: { free: false, cost: '' },
   active: true, featured: false,
@@ -28,7 +28,7 @@ const fromProduct = (p) => ({
     _id: v._id, options: v.options.map((o) => ({ name: o.name, value: o.value })),
     stock: v.stock, price: v.price || '', sku: v.sku || '', image: v.image || '',
   })),
-  supplier: { name: p.supplier?.name || '', phone: p.supplier?.phone || '', cost: p.supplier?.cost || '', notes: p.supplier?.notes || '' },
+  supplier: { name: p.supplier?.name || '', phone: p.supplier?.phone || '', cost: p.supplier?.cost || '', shippingCost: p.supplier?.shippingCost || '', notes: p.supplier?.notes || '' },
   payment: { cod: p.payment.cod, transfer: p.payment.transfer },
   shipping: { free: p.shipping.free, cost: p.shipping.cost || '' },
   active: p.active, featured: p.featured,
@@ -102,7 +102,7 @@ export default function ProductForm({ product, guard, onClose }) {
             price: Number(v.price) || 0, sku: v.sku, image: v.image,
           }))
         : [],
-      supplier: { name: f.supplier.name, phone: f.supplier.phone, cost: Number(f.supplier.cost) || 0, notes: f.supplier.notes },
+      supplier: { name: f.supplier.name, phone: f.supplier.phone, cost: Number(f.supplier.cost) || 0, shippingCost: Number(f.supplier.shippingCost) || 0, notes: f.supplier.notes },
       payment: f.payment,
       shipping: { free: f.shipping.free, cost: Number(f.shipping.cost) || 0 },
       active: f.active, featured: f.featured,
@@ -201,6 +201,9 @@ export default function ProductForm({ product, guard, onClose }) {
           </Label>
           <Label text="Teléfono / contacto">
             <input className={field} value={f.supplier.phone} onChange={(e) => nested('supplier', 'phone', e.target.value)} />
+          </Label>
+          <Label text="Costo de envío del proveedor (L por paquete)">
+            <input type="number" min="0" step="0.01" className={field} value={f.supplier.shippingCost} onChange={(e) => nested('supplier', 'shippingCost', e.target.value)} />
           </Label>
         </div>
         <Label text="Notas internas">

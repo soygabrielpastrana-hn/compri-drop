@@ -20,6 +20,7 @@ import trackingRoutes from './routes/tracking.js';
 import meRoutes from './routes/me.js';
 import mediaRoutes from './routes/media.js';
 import popupRoutes from './routes/popups.js';
+import imageProxyRoutes from './routes/imageProxy.js';
 import { sanitizeBody } from './middleware/sanitize.js';
 import { firebaseStatus } from './middleware/auth.js';
 
@@ -27,9 +28,16 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
+// Salud: responde 200 sin tocar la base de datos. Va ANTES de CORS, límites y logs: UptimeRobot nunca es bloqueado
+// ni llena los registros. (GET y HEAD funcionan.)
+app.get('/api/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-// CORS estricto: solo los dominios de CLIENT_URL (separados por coma). Sin comodines; el token viaja en headers, no en cookies.
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+// CORS estricto: solo estos orígenes (sin comodines). CLIENT_URL puede sumar más, separados por coma
+// (por ejemplo la URL temporal https://compri.vercel.app mientras el dominio propaga). El token viaja en headers, no en cookies.
+const DEFAULT_ORIGINS = ['https://comprihn.com', 'https://www.comprihn.com', 'http://localhost:5173'];
+const extraOrigins = (process.env.CLIENT_URL || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+const allowedOrigins = [...new Set([...DEFAULT_ORIGINS, ...extraOrigins])];
 app.use(
   cors({
     origin(origin, cb) {
@@ -46,7 +54,6 @@ app.use(sanitizeBody);
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'tiny' : 'dev'));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600 }));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600 })); // además del límite general
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
@@ -57,6 +64,7 @@ app.use('/api/tracking', trackingRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/popups', popupRoutes);
+app.use('/api/image-proxy', imageProxyRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/coupons', couponRoutes);

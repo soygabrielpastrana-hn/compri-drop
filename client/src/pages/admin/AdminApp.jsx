@@ -126,7 +126,7 @@ export default function AdminApp() {
     >
       {tab === 'dashboard' && <DashboardTab guard={guard} go={go} can={can} />}
       {tab === 'proveedores' && <SuppliersTab guard={guard} />}
-      {tab === 'pedidos' && <OrdersTab key={ordersQuery.n} guard={guard} initialQuery={ordersQuery.q} />}
+      {tab === 'pedidos' && <OrdersTab key={ordersQuery.n} guard={guard} initialQuery={ordersQuery.q} canFinance={can('finance:view')} />}
       {tab === 'inventario' && <ProductsTab guard={guard} canWrite={can('products:write')} />}
       {tab === 'categorias' && <CategoriesTab guard={guard} />}
       {tab === 'cupones' && <CouponsTab guard={guard} />}

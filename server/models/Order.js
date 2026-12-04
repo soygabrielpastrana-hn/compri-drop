@@ -14,6 +14,7 @@ const itemSchema = new Schema(
     image: String,
     options: [{ name: String, value: String, _id: false }], // atributos elegidos (Color, Talla, Capacidad...)
     sku: String,
+    unitCost: { type: Number, default: 0 }, // costo del proveedor al momento de la compra
     price: { type: Number, required: true }, // precio congelado al comprar
     qty: { type: Number, required: true, min: 1 },
   },
@@ -76,6 +77,29 @@ const orderSchema = new Schema(
     },
 
     stockRestored: { type: Boolean, default: false },
+
+    // ---- Control financiero (solo lo ve el Administrador). Pedidos anteriores: valores por defecto seguros ----
+    finanzas: {
+      envioIncluidoEnPrecio: { type: Boolean, default: false }, // true = "envío gratis": su costo ya va dentro del precio
+      costoEnvioCobradoCliente: { type: Number, default: 0 }, // 0 si iba incluido en el precio
+      costoProveedor: { type: Number, default: 0 }, // costo real de los productos
+      costoEnvioProveedor: { type: Number, default: 0 }, // costo real de envío/logística del proveedor
+      ingresoTotal: { type: Number, default: 0 }, // lo que paga el cliente
+      gananciaNetaEstimada: { type: Number, default: null }, // null = sin costos registrados (no se inventa ganancia)
+      costosCapturados: { type: Boolean, default: false },
+      origenCostos: { type: String, enum: ['', 'automatico', 'manual', 'retroactivo'], default: '' },
+    },
+    // Liquidación: pendiente → recibida (el proveedor/mensajero ya nos entregó nuestra ganancia)
+    liquidacion: {
+      estado: { type: String, enum: ['pendiente', 'recibida'], default: 'pendiente' },
+      fechaConfirmacion: Date, // fecha en que se recibió el dinero
+      registradoEn: Date, // cuándo se registró en el sistema
+      montoRecibido: { type: Number, default: 0 },
+      referencia: String, // referencia de transferencia o liquidación del proveedor
+      nota: String,
+      confirmadoPor: String,
+      historial: [{ accion: String, at: { type: Date, default: Date.now }, por: String, monto: Number, nota: String, _id: false }],
+    },
   },
   { timestamps: true }
 );

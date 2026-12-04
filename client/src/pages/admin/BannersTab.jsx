@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, mediaUrl } from '../../lib/api.js';
-import ImageUploader from './ImageUploader.jsx';
+import ImageUrlField from './ImageUrlField.jsx';
 import Spinner, { Notice } from '../../components/Spinner.jsx';
 
 const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500';
@@ -25,7 +25,7 @@ export default function BannersTab({ guard }) {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.image.trim()) return setError('Sube la imagen del banner');
+    if (!/^https?:\/\/\S+$/i.test(form.image.trim()) && !form.image.startsWith('/api/media/')) return setError('Pega el enlace directo de la imagen (empieza con https://)');
     setBusy(true);
     try {
       await guard(
@@ -60,12 +60,12 @@ export default function BannersTab({ guard }) {
             <input className={field} value={form.subtitle} onChange={set('subtitle')} placeholder="Envío gratis en toda Honduras" />
           </label>
           <div className="sm:col-span-2">
-            <ImageUploader
+            <ImageUrlField
               value={form.image}
               onChange={(url) => setForm((f) => ({ ...f, image: url }))}
               width={1200}
               height={400}
-              label="Imagen del banner principal (1200 × 400 px)"
+              label="Imagen del banner principal (enlace)"
             />
           </div>
           <label className="text-sm"><span className="mb-1 block font-medium">Enlace del botón (opcional)</span>

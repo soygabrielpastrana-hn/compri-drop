@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL || '';
+// En desarrollo queda vacío (Vite reenvía /api al puerto 4000). En producción: https://TU-API.onrender.com
+const BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE = BASE;
 const ADMIN_KEY = 'tienda-hn-admin-token';
 
 let tokenGetter = async () => null;
@@ -123,6 +125,9 @@ export const api = {
     orders: (params) => request('/orders', { params }),
     setOrderStatus: (id, body) => request(`/orders/${id}/status`, { method: 'PATCH', body }),
     addOrderNote: (id, body) => request(`/orders/${id}/note`, { method: 'PATCH', body }),
+    financeSummary: () => request('/orders/finanzas/resumen'),
+    setLiquidacion: (id, body) => request(`/orders/${id}/liquidacion`, { method: 'PATCH', body }),
+    setFinanzas: (id, body) => request(`/orders/${id}/finanzas`, { method: 'PATCH', body }),
     coupons: () => request('/coupons'),
     saveCoupon: (id, body) => save('/coupons', id, body),
     deleteCoupon: (id) => request(`/coupons/${id}`, { method: 'DELETE' }),

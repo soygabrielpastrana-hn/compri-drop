@@ -20,6 +20,8 @@ export const PERMISSIONS = {
   'banners:manage': ['admin'],
   'popups:manage': ['admin'],
   'settings:manage': ['admin'],
+  'finance:view': ['admin'], // costos, ganancias y liquidación
+  'finance:manage': ['admin'],
   'media:upload': ['admin'],
   'staff:manage': ['admin'],
 };

@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useSite } from '../../context/SiteContext.jsx';
 import Spinner, { Notice } from '../../components/Spinner.jsx';
-import ImageUploader from './ImageUploader.jsx';
+import ImageUrlField from './ImageUrlField.jsx';
 
 const BANKS = ['BAC', 'Ficohsa', 'Atlántida'];
 const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500';
@@ -91,7 +91,7 @@ export default function SettingsTab({ guard }) {
       <Section title="Banners laterales del inicio (máx. 6; se muestran 2)">
         {f.sideBanners.map((b, i) => (
           <div key={i} className="grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-[260px_1fr]">
-            <ImageUploader compact value={b.image} onChange={(url) => setItem('sideBanners', i, { image: url })} width={600} height={270} label="Imagen (600 × 270 px)" />
+            <ImageUrlField compact value={b.image} onChange={(url) => setItem('sideBanners', i, { image: url })} width={600} height={270} label="Imagen (enlace, 600 × 270 px)" />
             <div className="space-y-2">
               <input className={field} placeholder="Texto alternativo" value={b.title} onChange={(e) => setItem('sideBanners', i, { title: e.target.value })} />
               <input className={field} placeholder="Enlace al hacer clic (/?cat=Hogar)" value={b.link} onChange={(e) => setItem('sideBanners', i, { link: e.target.value })} />

@@ -81,7 +81,11 @@ function initFirebase() {
   const account = readServiceAccount();
   if (account) {
     try {
-      admin.initializeApp({ credential: admin.credential.cert(account), projectId: account.project_id });
+      const wanted = (process.env.FIREBASE_PROJECT_ID || '').trim();
+      if (wanted && account.project_id && wanted !== account.project_id) {
+        console.warn(`[auth] FIREBASE_SERVICE_ACCOUNT es del proyecto "${account.project_id}" pero FIREBASE_PROJECT_ID es "${wanted}". Se usa FIREBASE_PROJECT_ID.`);
+      }
+      admin.initializeApp({ credential: admin.credential.cert(account), projectId: wanted || account.project_id });
       firebaseMode = 'service-account';
       return true;
     } catch {

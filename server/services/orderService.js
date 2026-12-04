@@ -10,7 +10,8 @@ import { DEPARTAMENTOS } from '../utils/honduras.js';
 import { httpError } from '../utils/httpError.js';
 import { round2 } from '../utils/money.js';
 import { formatPhone, normPhone } from '../utils/phone.js';
-import { calculateShipping } from '../utils/shipping.js';
+import { calculateShipping, calculateSupplierShipping } from '../utils/shipping.js';
+import { buildFinanzas } from '../utils/finanzas.js';
 import { planBlocks, splitAmount } from '../utils/checkoutPlan.js';
 import { buildWhatsAppUrl, trackingUrl } from '../utils/whatsapp.js';
 import { getSiteConfig, storeWhatsapp } from './siteConfig.js';
@@ -232,6 +233,7 @@ export async function createOrder(body, dbUser) {
           items: b.lines.map((l) => ({
             product: l.productId, variantId: l.variantId, name: l.name, image: l.image,
             options: l.options, sku: l.sku, price: l.price, qty: l.qty,
+            unitCost: l.product.supplier?.cost || 0, // costo congelado: si luego cambia el costo, el historial no se altera
           })),
           customer: {
             user: dbUser?._id,
@@ -251,6 +253,14 @@ export async function createOrder(body, dbUser) {
           subtotal: b.subtotal, discount: b.discount, walletUsed: b.walletUsed,
           shippingCost: b.shippingCost, total: b.total,
           coupon: coupon && b.discount > 0 ? { code: coupon.code, type: coupon.type, value: coupon.value } : undefined,
+          finanzas: buildFinanzas({
+            total: b.total,
+            shippingCost: b.shippingCost,
+            costoProveedor: b.lines.reduce((a, l) => a + (l.product.supplier?.cost || 0) * l.qty, 0),
+            costoEnvioProveedor: calculateSupplierShipping(b.lines),
+            // solo hay ganancia confiable si TODOS los productos tienen costo del proveedor
+            captured: b.lines.every((l) => (l.product.supplier?.cost || 0) > 0),
+          }),
           status: 'Pendiente',
           statusHistory: [{ status: 'Pendiente', note: blocks.length > 1 ? `Pedido dividido: envío ${i + 1} de ${blocks.length}` : 'Pedido creado' }],
         })
@@ -265,7 +275,11 @@ export async function createOrder(body, dbUser) {
     return {
       groupCode: base,
       split: created.length > 1,
-      orders: created,
+      // Solo datos que el cliente puede ver: NUNCA costos, ganancias ni liquidación
+      orders: created.map((o) => ({
+        code: o.code, groupCode: o.groupCode, status: o.status, paymentMethod: o.paymentMethod, bank: o.bank,
+        subtotal: o.subtotal, discount: o.discount, walletUsed: o.walletUsed, shippingCost: o.shippingCost, total: o.total,
+      })),
       grandTotal: plan.total,
       // compatibilidad con el frontend anterior (Confirmation.jsx)
       order: { code: base, total: plan.total, trackingToken: token },

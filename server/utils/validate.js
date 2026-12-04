@@ -32,7 +32,7 @@ export const email = (v) => {
 export const safeLink = (v, field = 'Enlace') => {
   const s = String(v ?? '').trim();
   if (!s) return '';
-  if (s.length > 600) throw httpError(400, `${field} es demasiado largo`);
+  if (s.length > 1500) throw httpError(400, `${field} es demasiado largo`);
   if (/^\/(?!\/)[^\s]*$/.test(s) || /^https?:\/\/[^\s]+$/i.test(s)) return s;
   throw httpError(400, `${field} inválido: usa una ruta (/…) o una URL que empiece con https://`);
 };

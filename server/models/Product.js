@@ -48,7 +48,8 @@ const productSchema = new Schema(
     supplier: {
       name: { type: String, trim: true },
       phone: { type: String, trim: true },
-      cost: { type: Number, min: 0, default: 0 },
+      cost: { type: Number, min: 0, default: 0 }, // costo real del producto
+      shippingCost: { type: Number, min: 0, default: 0 }, // costo real de envío/logística del proveedor (por paquete)
       notes: { type: String },
     },
 

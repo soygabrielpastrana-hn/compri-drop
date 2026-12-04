@@ -3,6 +3,7 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { money, optionsLabel } from '../../lib/format.js';
 import Spinner, { Notice } from '../../components/Spinner.jsx';
+import { FinancePanel, FinanceSummary, LiqBadge } from './OrderFinance.jsx';
 
 const STATUSES = ['Pendiente', 'Confirmado por WhatsApp', 'Preparando', 'Enviado', 'Entregado', 'Cancelado'];
 const COLORS = {
@@ -16,7 +17,7 @@ const COLORS = {
 const EMPTY = { note: '', carrier: '', guide: '' };
 const input = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500';
 
-export default function OrdersTab({ guard, initialQuery = '' }) {
+export default function OrdersTab({ guard, initialQuery = '', canFinance = false }) {
   const [status, setStatus] = useState('');
   const [q, setQ] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery);
@@ -26,14 +27,16 @@ export default function OrdersTab({ guard, initialQuery = '' }) {
   const [flash, setFlash] = useState(null); // pedido recién actualizado → resalta el botón de WhatsApp
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
+  const [liq, setLiq] = useState(''); // '' | pendiente | recibida (solo con permiso de finanzas)
+  const [financeTick, setFinanceTick] = useState(0);
 
-  const fetchPage = (page) => guard(api.admin.orders({ status, q: search, page, limit: 30 }));
+  const fetchPage = (page) => guard(api.admin.orders({ status: liq ? '' : status, liq, q: search, page, limit: 30 }));
 
   useEffect(() => {
     setData(null);
     fetchPage(1).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, search]);
+  }, [status, search, liq]);
 
   const more = () =>
     fetchPage(data.page + 1).then((d) => setData((prev) => ({ ...d, items: [...prev.items, ...d.items] }))).catch((e) => setError(e.message));
@@ -44,6 +47,12 @@ export default function OrdersTab({ guard, initialQuery = '' }) {
     setData((d) => ({ ...d, items: d.items.map((o) => (o._id === u._id ? u : o)) }));
     setForms((f) => ({ ...f, [u._id]: EMPTY }));
     setFlash(u._id);
+  };
+
+  // Cambios hechos desde el panel de finanzas: actualiza la fila y las tarjetas del resumen
+  const financeUpdated = (u) => {
+    setData((d) => ({ ...d, items: d.items.map((o) => (o._id === u._id ? u : o)) }));
+    setFinanceTick((t) => t + 1);
   };
 
   const run = async (o, fn, confirmText) => {
@@ -73,13 +82,26 @@ export default function OrdersTab({ guard, initialQuery = '' }) {
         </form>
       </div>
 
+      {canFinance && <FinanceSummary guard={guard} tick={financeTick} />}
+
       <div className="flex gap-2 overflow-x-auto">
         {['', ...STATUSES].map((s) => (
-          <button key={s || 'todos'} onClick={() => setStatus(s)} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${status === s ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200'}`}>
+          <button key={s || 'todos'} onClick={() => { setStatus(s); setLiq(''); }} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${status === s ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200'}`}>
             {s || 'Todos'}
           </button>
         ))}
       </div>
+
+      {canFinance && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-slate-500">Liquidación:</span>
+          {[['', 'Todos'], ['pendiente', 'Pendiente de confirmar cobro'], ['recibida', 'Ganancia recibida']].map(([v, l]) => (
+            <button key={v || 'todos'} onClick={() => { setLiq(v); setStatus(''); }} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${liq === v ? 'bg-brand-800 text-white' : 'bg-white ring-1 ring-slate-200'}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && <Notice>{error}</Notice>}
       {!data ? <Spinner /> : data.items.length === 0 ? (
@@ -97,6 +119,7 @@ export default function OrdersTab({ guard, initialQuery = '' }) {
                   <span className="text-xs text-slate-400">{new Date(o.createdAt).toLocaleString('es-HN')}</span>
                   <span className="ml-auto font-semibold">{money(o.total)}</span>
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${COLORS[o.status]}`}>{o.status}</span>
+                  {canFinance && <LiqBadge order={o} />}
                   <ChevronDown size={16} className={`transition ${open === o._id ? 'rotate-180' : ''}`} />
                 </button>
 
@@ -141,6 +164,8 @@ export default function OrdersTab({ guard, initialQuery = '' }) {
                     {o.cashback?.status !== 'none' && o.cashback?.amount > 0 && (
                       <p className="text-xs text-green-700">💰 Cashback {money(o.cashback.amount)} · {o.cashback.status}</p>
                     )}
+                    {canFinance && o.finanzas && <FinancePanel order={o} guard={guard} onUpdated={financeUpdated} />}
+
                     {(o.shipment?.carrier || o.shipment?.guide) && (
                       <p className="rounded-lg bg-indigo-50 px-3 py-2 text-indigo-900">🚚 {o.shipment.carrier} {o.shipment.guide && <>· Guía <b className="font-mono">{o.shipment.guide}</b></>}</p>
                     )}
