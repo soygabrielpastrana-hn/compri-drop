@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, mediaUrl } from '../../lib/api.js';
 import Spinner, { Notice } from '../../components/Spinner.jsx';
-import ImageUploader from './ImageUploader.jsx';
+import ImageUrlField from './ImageUrlField.jsx';
 
 const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-600';
 const BLANK = { _id: '', title: '', image: '', link: '', active: true, frequency: 'day', delaySeconds: 2, startsAt: '', endsAt: '', order: 0 };
@@ -31,7 +31,7 @@ export default function PopupsTab({ guard }) {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.image) return setError('Sube la imagen del popup');
+    if (!form.image) return setError('Pega el enlace de la imagen del popup (o súbela)');
     setBusy(true);
     try {
       await guard(
@@ -57,8 +57,8 @@ export default function PopupsTab({ guard }) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={submit} className="grid gap-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 md:grid-cols-[280px_1fr]">
-        <ImageUploader compact value={form.image} onChange={(url) => setForm((f) => ({ ...f, image: url }))} width={800} height={800} label="Imagen del popup (800 × 800 px)" />
+      <form onSubmit={submit} className="grid gap-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 md:grid-cols-[320px_1fr]">
+        <ImageUrlField allowUpload compact value={form.image} onChange={(url) => setForm((f) => ({ ...f, image: url }))} width={800} height={800} label="Imagen del popup (enlace, 800 × 800 px)" />
 
         <div className="space-y-3">
           <h2 className="font-semibold">{form._id ? 'Editar popup' : 'Nuevo popup promocional'}</h2>
@@ -88,7 +88,7 @@ export default function PopupsTab({ guard }) {
         <ul className="space-y-3">
           {list.map((p) => (
             <li key={p._id} className="flex items-center gap-4 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70">
-              <img src={mediaUrl(p.image)} alt="" className="size-20 shrink-0 rounded-xl bg-slate-100 object-cover" />
+              <img src={mediaUrl(p.image)} alt="" referrerPolicy="no-referrer" className="size-20 shrink-0 rounded-xl bg-slate-100 object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{p.title || 'Popup sin texto alternativo'}</p>
                 <p className="text-xs text-slate-400">{FREQ.find(([v]) => v === p.frequency)?.[1]} · demora {p.delaySeconds}s{p.link && ` · ${p.link}`}</p>

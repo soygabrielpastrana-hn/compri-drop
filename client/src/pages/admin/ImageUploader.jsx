@@ -3,7 +3,7 @@ import { ImagePlus, Trash2 } from 'lucide-react';
 import { api, mediaUrl } from '../../lib/api.js';
 
 // Recorta (centrado) y redimensiona al tamaño exacto antes de subir → imagen liviana y con la medida correcta
-async function fit(file, w, h) {
+export async function fitImage(file, w, h) {
   const bmp = await createImageBitmap(file);
   const scale = Math.max(w / bmp.width, h / bmp.height);
   const sw = w / scale;
@@ -30,7 +30,7 @@ export default function ImageUploader({ value, onChange, width = 1200, height = 
     setBusy(true);
     setMsg({ error: '', warn: '' });
     try {
-      const { blob, srcWidth } = await fit(file, width, height);
+      const { blob, srcWidth } = await fitImage(file, width, height);
       const { url } = await api.admin.uploadImage(blob, file.name);
       onChange(url);
       if (srcWidth < width) setMsg({ error: '', warn: `Tu imagen mide ${srcWidth}px de ancho (ideal ${width}px): puede verse borrosa.` });

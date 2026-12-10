@@ -61,6 +61,7 @@ export default function PromoPopup() {
         const p = list.find(eligible);
         if (!p || !alive) return;
         const img = new Image();
+        img.referrerPolicy = 'no-referrer';
         img.onload = () => {
           if (!alive) return;
           timer = setTimeout(() => {
@@ -96,7 +97,7 @@ export default function PromoPopup() {
 
   if (!popup) return null;
 
-  const img = <img src={mediaUrl(popup.image)} alt={popup.title || 'Promoción'} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl" />;
+  const img = <img src={mediaUrl(popup.image)} alt={popup.title || 'Promoción'} referrerPolicy="no-referrer" className="mx-auto max-h-[75vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl" />;
   const internal = popup.link?.startsWith('/');
 
   return (

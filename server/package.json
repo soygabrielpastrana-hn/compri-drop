@@ -10,7 +10,8 @@
     "seed": "node scripts/seed.js",
     "seed:categories": "node scripts/seed-categories.js",
     "migrate:orders": "node scripts/migrate-orders.js",
-    "backfill:finanzas": "node scripts/backfill-finanzas.js"
+    "backfill:finanzas": "node scripts/backfill-finanzas.js",
+    "clean:test": "node scripts/cleanTestData.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
